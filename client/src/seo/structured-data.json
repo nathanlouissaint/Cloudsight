@@ -1,0 +1,39 @@
+{
+  "/": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://cloudsightmail.com/#organization",
+        "name": "CloudSight",
+        "url": "https://cloudsightmail.com/",
+        "logo": "https://cloudsightmail.com/cloudsight-logo.png",
+        "description": "CloudSight designs SaaS websites that help software companies attract visitors, capture leads, and improve their sales process.",
+        "email": "nathanlouissaint@cloudsightmail.com"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://cloudsightmail.com/#website",
+        "name": "CloudSight",
+        "url": "https://cloudsightmail.com/",
+        "description": "SaaS website design, conversion optimization, SEO, analytics, and marketing automation for software companies.",
+        "publisher": { "@id": "https://cloudsightmail.com/#organization" }
+      },
+      {
+        "@type": "Service",
+        "name": "SaaS website design and growth services",
+        "serviceType": ["SaaS website design", "Website development", "Landing page development", "Conversion rate optimization", "Technical SEO", "Website analytics", "CRM integration", "Marketing automation"],
+        "provider": { "@id": "https://cloudsightmail.com/#organization" }
+      }
+    ]
+  },
+  "/work/saas-growth-system": {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "@id": "https://cloudsightmail.com/work/saas-growth-system#creativework",
+    "url": "https://cloudsightmail.com/work/saas-growth-system",
+    "name": "Forma SaaS Growth System",
+    "description": "A self-initiated SaaS concept connecting product messaging, website design, onboarding, and analytics. Product data and demo actions are simulated.",
+    "creator": { "@id": "https://cloudsightmail.com/#organization" }
+  }
+}

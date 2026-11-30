@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 
 const origin = 'https://cloudsightmail.com';
 const pages = JSON.parse(await readFile(new URL('../src/seo/pages.json', import.meta.url), 'utf8'));
+const schemas = JSON.parse(await readFile(new URL('../src/seo/structured-data.json', import.meta.url), 'utf8'));
 const dist = resolve('dist');
 const template = await readFile(resolve(dist, 'index.html'), 'utf8');
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -10,7 +11,7 @@ for (const [path, page] of Object.entries(pages)) {
   const url = origin + path;
   const title = escape(page.title);
   const description = escape(page.description);
-  const structured = path === '/' ? `<script type="application/ld+json" data-cloudsight-schema>${JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Organization', '@id': `${origin}/#organization`, name: 'CloudSight', url: `${origin}/`, logo: `${origin}/cloudsight-logo.png` }, { '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: 'CloudSight', publisher: { '@id': `${origin}/#organization` } }] }).replaceAll('<', '\\u003c')}</script>` : '';
+  const structured = !page.noindex && schemas[path] ? `<script type="application/ld+json" data-cloudsight-schema>${JSON.stringify(schemas[path]).replaceAll('<', '\\u003c')}</script>` : '';
   const tags = `<title>${title}</title>\n    <meta name="description" content="${description}" />\n    ${page.noindex ? '<meta name="robots" content="noindex, nofollow" />\n    ' : ''}<link rel="canonical" href="${url}" />\n    <meta property="og:type" content="website" />\n    <meta property="og:site_name" content="CloudSight" />\n    <meta property="og:title" content="${title}" />\n    <meta property="og:description" content="${description}" />\n    <meta property="og:url" content="${url}" />\n    <meta name="twitter:card" content="summary" />\n    <meta name="twitter:title" content="${title}" />\n    <meta name="twitter:description" content="${description}" />\n    ${structured}`;
   const html = template.replace(/<title>.*?<\/title>/s, tags);
   const folder = resolve(dist, `.${path}`);

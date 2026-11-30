@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import pages from "./pages.json";
+import schemas from "./structured-data.json";
 
 const origin = "https://cloudsightmail.com";
 const publicPages: Record<string, { title: string; description: string; noindex?: boolean }> = pages;
@@ -39,9 +40,14 @@ export function RouteMetadata() {
         document.head.querySelectorAll(selector).forEach(element => element.remove());
       }
     }
-    let structured = document.head.querySelector<HTMLScriptElement>('script[data-cloudsight-schema]');
-    if (path === "/" && !structured) { structured = document.createElement("script"); structured.type = "application/ld+json"; structured.dataset.cloudsightSchema = ""; document.head.append(structured); }
-    if (structured) structured.text = path === "/" ? JSON.stringify({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": `${origin}/#organization`, name: "CloudSight", url: `${origin}/`, logo: `${origin}/cloudsight-logo.png` }, { "@type": "WebSite", "@id": `${origin}/#website`, url: `${origin}/`, name: "CloudSight", publisher: { "@id": `${origin}/#organization` } }] }) : "";
+    const nodes = document.head.querySelectorAll<HTMLScriptElement>('script[data-cloudsight-schema]');
+    const schema = page && !page.noindex ? (schemas as Record<string, unknown>)[path] : undefined;
+    let structured = nodes[0];
+    nodes.forEach((node, index) => { if (!schema || index > 0) node.remove(); });
+    if (schema) {
+      if (!structured) { structured = document.createElement("script"); structured.type = "application/ld+json"; structured.dataset.cloudsightSchema = ""; document.head.append(structured); }
+      structured.textContent = JSON.stringify(schema);
+    }
   }, [pathname]);
   return null;
 }
