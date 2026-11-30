@@ -1,0 +1,39 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+test("generated sitemap matches canonical indexable metadata and robots policy", () => {
+  const temp = mkdtempSync(join(tmpdir(), "cloudsight-sitemap-"));
+  try {
+    const dist = join(temp, "dist");
+    mkdirSync(dist);
+    writeFileSync(join(dist, "index.html"), '<html><head><title>CloudSight</title></head><body></body></html>');
+    execFileSync(process.execPath, [fileURLToPath(new URL("../scripts/seo-build.mjs", import.meta.url))], { cwd: temp });
+    const pages = JSON.parse(readFileSync(new URL("../src/seo/pages.json", import.meta.url), "utf8"));
+    const xml = readFileSync(join(dist, "sitemap.xml"), "utf8");
+    assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">(?:\s*<url><loc>[^<]+<\/loc><\/url>)*\s*<\/urlset>\s*$/);
+    const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+    const expected = Object.entries(pages).filter(([, page]) => !(page as { noindex?: boolean }).noindex).map(([path]) => `https://cloudsightmail.com${path}`);
+    assert.deepEqual(urls, expected);
+    assert.equal(new Set(urls).size, urls.length);
+    for (const url of urls) {
+      const parsed = new URL(url);
+      assert.equal(parsed.origin, "https://cloudsightmail.com");
+      assert.equal(parsed.search, "");
+      assert.equal(parsed.hash, "");
+      assert.ok(parsed.pathname === "/" || !parsed.pathname.endsWith("/"));
+      const html = readFileSync(join(dist, parsed.pathname, "index.html"), "utf8");
+      assert.ok(html.includes(`<link rel="canonical" href="${url}" />`));
+      assert.doesNotMatch(html, /<meta name="robots" content="noindex/);
+    }
+    for (const excluded of ["/spend-guard", "/work/saas-growth-system/demo", "/website-audit/report/example", "/unknown"]) assert.ok(!urls.some((url) => new URL(url).pathname === excluded));
+    assert.match(readFileSync(join(dist, "spend-guard/index.html"), "utf8"), /<meta name="robots" content="noindex, nofollow"/);
+    assert.match(readFileSync(join(dist, "robots.txt"), "utf8"), /^Sitemap: https:\/\/cloudsightmail\.com\/sitemap\.xml$/m);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
