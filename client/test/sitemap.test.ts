@@ -32,7 +32,9 @@ test("generated sitemap matches canonical indexable metadata and robots policy",
     }
     for (const excluded of ["/spend-guard", "/work/saas-growth-system/demo", "/website-audit/report/example", "/unknown"]) assert.ok(!urls.some((url) => new URL(url).pathname === excluded));
     assert.match(readFileSync(join(dist, "spend-guard/index.html"), "utf8"), /<meta name="robots" content="noindex, nofollow"/);
-    assert.match(readFileSync(join(dist, "robots.txt"), "utf8"), /^Sitemap: https:\/\/cloudsightmail\.com\/sitemap\.xml$/m);
+    const robots = readFileSync(join(dist, "robots.txt"), "utf8");
+    const rules = robots.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    assert.deepEqual(rules, ["User-agent: *", "Allow: /", "Sitemap: https://cloudsightmail.com/sitemap.xml"]);
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
