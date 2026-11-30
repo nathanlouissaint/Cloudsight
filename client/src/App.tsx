@@ -13,6 +13,7 @@ import {
 
 import { RouteMetadata } from "./seo/RouteMetadata";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
+import { NotFoundPage } from "./pages/NotFoundPage";
 
 // New CloudSight Growth Lab homepage
 const GrowthLabHomepage = lazy(
@@ -184,6 +185,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </BrowserRouter>
