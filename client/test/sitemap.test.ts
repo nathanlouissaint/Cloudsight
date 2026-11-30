@@ -11,8 +11,14 @@ test("generated sitemap matches canonical indexable metadata and robots policy",
   try {
     const dist = join(temp, "dist");
     mkdirSync(dist);
-    writeFileSync(join(dist, "index.html"), '<html><head><title>CloudSight</title></head><body></body></html>');
+    writeFileSync(join(dist, "index.html"), '<html><head><title>CloudSight</title></head><body><div id="root"></div></body></html>');
     execFileSync(process.execPath, [fileURLToPath(new URL("../scripts/seo-build.mjs", import.meta.url))], { cwd: temp });
+    for (const name of ["app-shell.html", "404.html"]) {
+      const html = readFileSync(join(dist, name), "utf8");
+      assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
+      assert.doesNotMatch(html, /rel="canonical"|data-cloudsight-schema|<meta name="description"/);
+      assert.match(html, /<div id="root"><\/div>/);
+    }
     const pages = JSON.parse(readFileSync(new URL("../src/seo/pages.json", import.meta.url), "utf8"));
     const schemas = JSON.parse(readFileSync(new URL("../src/seo/structured-data.json", import.meta.url), "utf8"));
     const xml = readFileSync(join(dist, "sitemap.xml"), "utf8");

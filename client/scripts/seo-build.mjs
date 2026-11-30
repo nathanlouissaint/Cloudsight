@@ -7,6 +7,10 @@ const schemas = JSON.parse(await readFile(new URL('../src/seo/structured-data.js
 const dist = resolve('dist');
 const template = await readFile(resolve(dist, 'index.html'), 'utf8');
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+// A neutral SPA fallback must not claim the homepage canonical or schema.
+const fallback = template.replace(/<title>.*?<\/title>/s, '<title>CloudSight</title>\n    <meta name="robots" content="noindex, nofollow" />');
+await writeFile(resolve(dist, 'app-shell.html'), fallback);
+await writeFile(resolve(dist, '404.html'), fallback);
 for (const [path, page] of Object.entries(pages)) {
   const url = origin + path;
   const title = escape(page.title);
