@@ -1,5 +1,6 @@
 import type { WebsiteAuditLead } from "@prisma/client";
 import { logger } from "../config/logger";
+import { sendResendEmail } from "./resend-email.service";
 
 export interface WebsiteAuditLeadNotifier {
   notifyNewWebsiteAuditLead(lead: WebsiteAuditLead): Promise<"sent" | "disabled">;
@@ -51,24 +52,7 @@ export class WebsiteAuditNotificationService implements WebsiteAuditLeadNotifier
 
     try {
       const subjectPrefix = isQualifiedLead(lead) ? "[HIGH INTENT] " : "";
-      const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from,
-          to: [recipient],
-          subject: `${subjectPrefix}New CloudSight Website Audit Lead — ${lead.company}`,
-          text: formatLeadEmail(lead),
-        }),
-        signal: controller.signal,
-      });
-
-      if (!response.ok) {
-        throw new Error(`Resend notification request failed with status ${response.status}`);
-      }
+      await sendResendEmail({ apiKey, from, to: recipient, subject: `${subjectPrefix}New CloudSight Website Audit Lead — ${lead.company}`, text: formatLeadEmail(lead), signal: controller.signal });
 
       return "sent";
     } finally {

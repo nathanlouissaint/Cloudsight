@@ -5,6 +5,7 @@ dotenv.config();
 import app from "./app";
 import { prisma } from "./config/prisma";
 import { validateEnvironment } from "./config/environment";
+import { startNotificationWorker } from "./services/paid-audit-notifications";
 import { connectRedis, disconnectRedis } from "./config/redis";
 import { logger } from "./config/logger";
 import { captureException, flushSentry, initializeSentry } from "./config/sentry";
@@ -12,6 +13,9 @@ import { captureException, flushSentry, initializeSentry } from "./config/sentry
 validateEnvironment();
 initializeSentry();
 void connectRedis();
+const { RESEND_API_KEY, EMAIL_FROM, WEBSITE_AUDIT_NOTIFICATION_EMAIL } = process.env;
+if (RESEND_API_KEY && EMAIL_FROM && WEBSITE_AUDIT_NOTIFICATION_EMAIL) startNotificationWorker(prisma, { apiKey: RESEND_API_KEY, from: EMAIL_FROM, to: WEBSITE_AUDIT_NOTIFICATION_EMAIL });
+else logger.warn("Paid audit email notification delivery is disabled; outbox remains queued");
 
 const PORT =
   Number(process.env.PORT) || 5000;

@@ -106,3 +106,11 @@ export async function isRedisHealthy() {
     return false;
   }
 }
+
+// Paid lead capture fails closed if the distributed limiter is unavailable.
+export async function consumePaidAuditLimit(key: string): Promise<number> {
+  const redis = getClient();
+  if (!redis?.isReady) throw new Error("Redis unavailable");
+  const result = await redis.eval("local n = redis.call('INCR', KEYS[1]); if n == 1 then redis.call('PEXPIRE', KEYS[1], ARGV[1]) end; return n", { keys: [key], arguments: ['900000'] });
+  return Number(result);
+}

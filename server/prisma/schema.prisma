@@ -332,3 +332,41 @@ enum WebsiteAuditLeadStatus {
 enum WebsiteAuditLeadSource {
   WEBSITE_AUDIT_FUNNEL
 }
+
+model AuditLead {
+  id String @id @default(cuid())
+  submissionId String @unique
+  fullName String
+  email String
+  websiteUrl String
+  createdAt DateTime @default(now())
+  landingPage String @default("/free-website-audit")
+  referrer String?
+  utmSource String?
+  utmMedium String?
+  utmCampaign String?
+  utmContent String?
+  utmTerm String?
+  placement String?
+  campaignId String?
+  adsetId String?
+  adId String?
+  fbclid String?
+  consent Boolean @default(false)
+  status String @default("new")
+  notification AuditNotification?
+}
+
+
+model AuditNotification {
+  id String @id @default(cuid())
+  leadId String @unique
+  lead AuditLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now())
+  sentAt DateTime?
+  leaseUntil DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([sentAt, nextAttemptAt])
+}

@@ -19,6 +19,8 @@ import serviceAnalyticsRoutes from "./routes/service-analytics.routes";
 import healthRoutes from "./routes/health.routes";
 import spendGuardAnalysisRoutes from "./routes/spend-guard-analysis.routes";
 import websiteAuditLeadRoutes from "./routes/website-audit-lead.routes";
+import paidAuditRoutes from "./routes/paid-audit.routes";
+import paidAuditAdminRoutes from "./routes/paid-audit-admin.routes";
 
 import {
   errorHandler,
@@ -59,6 +61,7 @@ app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 300,
+    skip: (req) => req.method === "POST" && req.path === "/api/audit/leads",
     standardHeaders: true,
     legacyHeaders: false,
   })
@@ -79,6 +82,8 @@ app.use("/analytics/accounts", accountRoutes);
 app.use("/analytics/services", serviceAnalyticsRoutes);
 app.use("/spend-guard", spendGuardAnalysisRoutes);
 app.use("/website-audit", websiteAuditLeadRoutes);
+app.use("/api/audit", paidAuditRoutes);
+app.use("/api/admin", paidAuditAdminRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
