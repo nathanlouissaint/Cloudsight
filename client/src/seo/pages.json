@@ -11,5 +11,20 @@
     "title": "Spend Guard | CloudSight",
     "description": "Explore CloudSight Spend Guard for AWS spending visibility, forecasts, and cost alerts.",
     "noindex": true
+  },
+  "/free-website-audit": {
+    "title": "Free Personalized Website Audit | CloudSight",
+    "description": "Request a personalized website review and actionable recommendations from CloudSight.",
+    "noindex": true
+  },
+  "/free-website-audit/thank-you": {
+    "title": "Audit Request Received | CloudSight",
+    "description": "Your website audit request has been received.",
+    "noindex": true
+  },
+  "/privacy": {
+    "title": "Privacy | CloudSight",
+    "description": "Learn how CloudSight handles your information.",
+    "noindex": true
   }
 }

@@ -14,6 +14,10 @@ import {
 import { RouteMetadata } from "./seo/RouteMetadata";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 
+const PaidAudit = lazy(() => import("./paid-audit").then(module => ({ default: module.PaidAudit })));
+const AuditThanks = lazy(() => import("./paid-audit").then(module => ({ default: module.AuditThanks })));
+const Privacy = lazy(() => import("./paid-audit").then(module => ({ default: module.Privacy })));
+
 // New CloudSight Growth Lab homepage
 const GrowthLabHomepage = lazy(
   () => import("./pages/GrowthLabHomepage")
@@ -76,6 +80,9 @@ export default function App() {
       <RouteMetadata />
       <Suspense fallback={<div>Loading...</div>}>
         <Routes>
+          <Route path="/free-website-audit" element={<PaidAudit />} />
+          <Route path="/free-website-audit/thank-you" element={<AuditThanks />} />
+          <Route path="/privacy" element={<Privacy />} />
           {/* Public Growth Lab homepage */}
           <Route
             path="/"
