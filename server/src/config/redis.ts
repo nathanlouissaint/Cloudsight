@@ -114,3 +114,24 @@ export async function consumePaidAuditLimit(key: string): Promise<number> {
   const result = await redis.eval("local n = redis.call('INCR', KEYS[1]); if n == 1 then redis.call('PEXPIRE', KEYS[1], ARGV[1]) end; return n", { keys: [key], arguments: ['900000'] });
   return Number(result);
 }
+
+// All counters update atomically; rejected attempts count toward the limits.
+export async function consumePaidAuditBudget(namespace: string, emailDigest: string | undefined, burst: number, sustained: number, emailLimit: number): Promise<boolean> {
+  const redis = getClient()
+  if (!redis?.isReady) throw new Error('Redis unavailable')
+  const keys = emailDigest ? ['paid-audit:' + namespace + ':email:' + emailDigest] : ['paid-audit:' + namespace + ':global:burst', 'paid-audit:' + namespace + ':global:sustained']
+  const args = emailDigest ? [String(emailLimit), '3600000'] : [String(burst), '60000', String(sustained), '3600000']
+  const value = await redis.eval(`local allowed=1
+for i,key in ipairs(KEYS) do
+ local n=redis.call('INCR',key)
+ if n==1 then redis.call('PEXPIRE',key,ARGV[i*2]) end
+ if n>tonumber(ARGV[i*2-1]) then allowed=0 end
+end
+return allowed`, { keys, arguments: args })
+  return Number(value) === 1
+}
+export async function claimPaidAuditToken(digest: string): Promise<boolean> {
+  const redis = getClient()
+  if (!redis?.isReady) throw new Error('Redis unavailable')
+  return (await redis.set('paid-audit:token:' + digest, '1', { NX: true, EX: 330 })) === 'OK'
+}

@@ -13,11 +13,11 @@ if (!dbUrl.includes('cloudsight_test')) throw new Error('A dedicated cloudsight_
 process.env.AUDIT_REPORT_TOKEN_SECRET = 'test-only-separate-audit-secret-32-characters'
 process.env.JWT_SECRET = 'test-only-authentication-secret-32-characters'
 let counter=0
-const app=express(); app.use(express.json()); app.use('/api/audit',createPaidAuditRouter(async()=>++counter)); app.use('/api/admin',adminRouter)
+const app=express(); app.use(express.json()); app.use('/api/audit',createPaidAuditRouter({budget:async()=>++counter <= 9,verify:async()=>true})); app.use('/api/admin',adminRouter)
 const server=app.listen(0); let url=''
 before(async()=>{await new Promise<void>(resolve=>server.once('listening',resolve));const address=server.address();if(!address || typeof address==='string')throw Error('missing address');url=`http://127.0.0.1:${address.port}`})
 const id=randomUUID();const userId=randomUUID(); const outsiderId=randomUUID()
-const payload={submissionId:id,fullName:'Integration Example',email:'paid@example.test',websiteUrl:'example.test',consent:true,attribution:{utm_source:'facebook',ad_id:'ad-123'}}
+const payload={turnstileToken:'test-token',submissionId:id,fullName:'Integration Example',email:'paid@example.test',websiteUrl:'example.test',consent:true,attribution:{utm_source:'facebook',ad_id:'ad-123'}}
 const post=(body:unknown)=>fetch(url+'/api/audit/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
 after(async()=>{await prisma.auditLead.deleteMany({where:{submissionId:id}}); await prisma.user.deleteMany({where:{id:{in:[userId,outsiderId]}}});await prisma.$disconnect();await new Promise<void>(r=>server.close(()=>r()))})
 test('paid lead, outbox and idempotency persist atomically',async()=>{let response=await post(payload);assert.equal(response.status,201);const lead=await prisma.auditLead.findUniqueOrThrow({where:{submissionId:id},include:{notification:true}});assert.equal(lead.adId,'ad-123');assert.ok(lead.notification);response=await post(payload);assert.equal(response.status,200);assert.equal((await response.json() as {created:boolean}).created,false);response=await post({...payload,fullName:'Changed'});assert.equal(response.status,409);assert.equal((await post({...payload,submissionId:randomUUID(),website:'spam'})).status,400);assert.equal((await post({...payload,submissionId:randomUUID(),websiteUrl:'invalid'})).status,400);assert.equal((await post(payload)).status,429)})

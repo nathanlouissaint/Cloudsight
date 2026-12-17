@@ -38,10 +38,14 @@ app.use(helmet());
 app.use(compression());
 
 app.use(
-  cors({
-    origin: process.env.CORS_ORIGIN ?? "*",
-    credentials: true,
-  })
+  (req, res, next) => {
+    if (req.path === '/api/audit/leads') {
+      const origin = process.env.PAID_AUDIT_FRONTEND_ORIGIN
+      if (!origin || req.get('Origin') !== origin) return res.sendStatus(403)
+      return cors({ origin, credentials: false, methods: ['POST'], allowedHeaders: ['Content-Type'] })(req, res, next)
+    }
+    return cors({ origin: process.env.CORS_ORIGIN ?? '*', credentials: true })(req, res, next)
+  }
 );
 
 app.use(

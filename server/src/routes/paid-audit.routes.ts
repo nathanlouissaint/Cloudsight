@@ -1,23 +1,22 @@
 import { Router } from 'express'
-import { createHmac } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { prisma } from '../config/prisma'
-import { consumePaidAuditLimit } from '../config/redis'
+import { checkPaidAuditBudget, verifyPaidAuditToken } from '../services/paid-audit-protection'
 import { leadSchema } from '../services/paid-audit-contract'
-import { paidAuditClientIp } from '../services/paid-audit-client-ip'
 
-export function createPaidAuditRouter(rateLimit = consumePaidAuditLimit) {
+type Protection = { budget: typeof checkPaidAuditBudget; verify: typeof verifyPaidAuditToken }
+export function createPaidAuditRouter(protection: Protection = { budget: checkPaidAuditBudget, verify: verifyPaidAuditToken }) {
 const router = Router()
 router.post('/leads', async (request, response) => {
-  const secret = process.env.AUDIT_REPORT_TOKEN_SECRET
-  if (!secret || secret.length < 32) return response.status(503).json({error:'The service is unavailable. Please try again.'})
-  const ip=paidAuditClientIp(request,process.env.PAID_AUDIT_TRUSTED_PROXIES,process.env.NODE_ENV === 'production')
-  if (!ip) return response.status(503).json({error:'The service is unavailable. Please try again.'})
-  const key = 'paid-audit:lead:' + createHmac('sha256', secret).update(ip).digest('hex')
-  try { if (await rateLimit(key) > 5) return response.status(429).json({error:'Too many attempts. Please try again later.'}) }
+  try { if (!await protection.budget()) return response.status(429).json({error:'Too many attempts. Please try again later.'}) }
   catch { return response.status(503).json({error:'The service is unavailable. Please try again.'}) }
   const parsed = leadSchema.safeParse(request.body)
-  if (!parsed.success) return response.status(400).json({error:'Please check your details and enter a valid website.'})
+  const token = request.body?.turnstileToken
+  if (!parsed.success || typeof token !== 'string' || !token || token.length > 2048) return response.status(400).json({error:'Please check your details and enter a valid website.'})
+  try {
+    if (!await protection.budget(parsed.data.email)) return response.status(429).json({error:'Too many attempts. Please try again later.'})
+    if (!await protection.verify(token)) return response.status(400).json({error:'Verification failed. Please try again.'})
+  } catch { return response.status(503).json({error:'The service is unavailable. Please try again.'}) }
   const {fullName,email,websiteUrl,submissionId,consent,attribution} = parsed.data
   const a = consent ? attribution : undefined
   try {
