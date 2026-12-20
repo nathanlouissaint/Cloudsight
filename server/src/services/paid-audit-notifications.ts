@@ -11,7 +11,7 @@ export async function deliverNextNotification(db: PrismaClient, config: Config) 
   if (!claimed.count) return false
   try {
     const lead = await db.auditLead.findUniqueOrThrow({ where: { id: pending.leadId } })
-    const text = [ ['Name',lead.fullName], ['Email',lead.email], ['Website',lead.websiteUrl], ['Submitted',lead.createdAt.toISOString()], ['Campaign ID',lead.campaignId || lead.utmCampaign], ['Advertisement ID',lead.adId || lead.utmContent], ['Ad set ID',lead.adsetId || lead.utmTerm], ['Placement',lead.placement], ['UTM source',lead.utmSource], ['UTM medium',lead.utmMedium], ['UTM campaign',lead.utmCampaign], ['UTM content',lead.utmContent], ['UTM term',lead.utmTerm] ].map(([k,v])=>`${k}: ${v || 'Not available'}`).join('\n')
+    const text = [ ['Campaign',lead.landingPage === '/hvac-lead-recovery' ? 'HVAC lead recovery' : 'Website audit'], ['Name',lead.fullName], ['Email',lead.email], ['Website',lead.websiteUrl], ['Submitted',lead.createdAt.toISOString()], ['Campaign ID',lead.campaignId || lead.utmCampaign], ['Advertisement ID',lead.adId || lead.utmContent], ['Ad set ID',lead.adsetId || lead.utmTerm], ['Placement',lead.placement], ['UTM source',lead.utmSource], ['UTM medium',lead.utmMedium], ['UTM campaign',lead.utmCampaign], ['UTM content',lead.utmContent], ['UTM term',lead.utmTerm] ].map(([k,v])=>`${k}: ${v || 'Not available'}`).join('\n')
     await sendResendEmail({ apiKey: config.apiKey, from: config.from, to: config.to, subject: 'New CloudSight website audit request', text, signal: AbortSignal.timeout(10_000), idempotencyKey: `audit-lead/${pending.id}` })
     await db.auditNotification.updateMany({ where: { id: pending.id, leaseUntil: lease, sentAt: null }, data: { sentAt: new Date(), leaseUntil: null } })
   } catch {
