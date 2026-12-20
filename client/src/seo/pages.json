@@ -26,5 +26,15 @@
     "title": "Privacy | CloudSight",
     "description": "Learn how CloudSight handles your information.",
     "noindex": true
+  },
+  "/hvac-lead-recovery": {
+    "title": "Free HVAC Business Review | CloudSight",
+    "description": "Find opportunities to respond faster and recover more HVAC service inquiries.",
+    "noindex": true
+  },
+  "/hvac-lead-recovery/thank-you": {
+    "title": "Review Request Received | CloudSight",
+    "description": "Your business review request has been received.",
+    "noindex": true
   }
 }
