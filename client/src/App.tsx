@@ -14,6 +14,7 @@ import {
 import { RouteMetadata } from "./seo/RouteMetadata";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 
+const HvacDemo = lazy(() => import("./hvac-demo"));
 const HvacLanding = lazy(() => import("./hvac"));
 const HvacThanks = lazy(() => import("./hvac").then(module => ({ default: module.HvacThanks })));
 const PaidAudit = lazy(() => import("./paid-audit").then(module => ({ default: module.PaidAudit })));
@@ -83,6 +84,7 @@ export default function App() {
       <RouteMetadata />
       <Suspense fallback={<div>Loading...</div>}>
         <Routes>
+          <Route path="/hvac-demo/*" element={<HvacDemo />} />
           <Route path="/hvac-lead-recovery" element={<HvacLanding />} />
           <Route path="/hvac-lead-recovery/thank-you" element={<HvacThanks />} />
           <Route path="/free-website-audit" element={<PaidAudit />} />
