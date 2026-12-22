@@ -1,6 +1,6 @@
 import { analytics, consent, type AnalyticsEventName } from '../lib/analytics'
 
-type AuditEvent = 'audit_landing_view' | 'audit_cta_clicked' | 'audit_form_started' | 'audit_form_abandoned' | 'audit_form_validation_error' | 'audit_form_submission_failed' | 'audit_form_submitted' | 'audit_thank_you_viewed' | 'strategy_call_clicked'
+type AuditEvent = 'audit_landing_view' | 'audit_cta_clicked' | 'audit_form_started' | 'audit_form_abandoned' | 'audit_form_validation_error' | 'audit_form_submission_failed' | 'audit_form_submitted' | 'audit_thank_you_viewed' | 'strategy_call_clicked' | 'hvac_calculator_changed'
 export function trackAudit(event: AuditEvent) {
   const preferences = consent.get()
   if (preferences?.analytics) {

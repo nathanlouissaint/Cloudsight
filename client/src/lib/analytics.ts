@@ -1,6 +1,7 @@
 export type AnalyticsEventName =
   | "audit_landing_view"
   | "audit_cta_clicked"
+  | "hvac_calculator_changed"
   | "audit_form_started"
   | "audit_form_abandoned"
   | "audit_form_validation_error"
