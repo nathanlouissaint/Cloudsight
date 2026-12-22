@@ -6,41 +6,29 @@ import { MemoryRouter } from 'react-router-dom'
 import HvacLanding, { HvacThanks, calculateEstimate } from '../src/hvac/HvacPage'
 import { PaidAudit } from '../src/paid-audit/PaidAudit'
 
-test('HVAC page presents the offer, illustrative demo, and scoped CTAs',()=>{
+const input = { missedCalls:'20', serviceRevenue:'500', bookingRate:'50', recoveryRate:'25' }
+test('calculator computes missed and recovered revenue for month and year',()=>{
+ assert.deepEqual(calculateEstimate(input), { monthlyMissed:5000, annualMissed:60000, monthlyRecovered:1250, annualRecovered:15000 })
+ assert.deepEqual(calculateEstimate({...input, missedCalls:'0'}), { monthlyMissed:0, annualMissed:0, monthlyRecovered:0, annualRecovered:0 })
+ assert.equal(calculateEstimate({...input, bookingRate:'12.5', serviceRevenue:'99.5'})?.monthlyMissed, 248.75)
+})
+test('calculator rejects invalid, out of range, fractional and empty inputs',()=>{
+ for(const change of [{missedCalls:''},{missedCalls:'-1'},{missedCalls:'1.5'},{missedCalls:'100001'},{serviceRevenue:'Infinity'},{bookingRate:'101'},{recoveryRate:'-1'}]) assert.equal(calculateEstimate({...input,...change}),null)
+})
+test('calculator is ungated and report limitations are clear',()=>{
  const html=renderToStaticMarkup(<MemoryRouter><HvacLanding/></MemoryRouter>)
- for(const text of ['Get More Jobs on the Schedule','Without Wasting More Money on Marketing.','Get My Free Lead Flow Review','No payment. No commitment.','DEMONSTRATION','No messages are sent','Hypothetical revenue, not profit','Know Who&#x27;s Behind the Work.']) assert.ok(html.includes(text),text)
- assert.match(html,/id="audit-form"/)
- assert.match(html,/Mobile phone number \(optional\)/)
- assert.match(html,/Reply STOP to opt out or HELP for help/)
- assert.match(html,/href="\/terms"/)
- assert.ok((html.match(/href="#audit-form"/g)||[]).length>=3)
+ for(const text of ['How Much Money Are Your','Missed Calls Costing You?','Monthly missed calls','Potential annual recovered revenue','Report generation and delivery are not yet available','Send My Free Recovery Report','Mobile phone number (optional)','Reply STOP to opt out or HELP for help']) assert.ok(html.includes(text),text)
+ assert.ok(html.indexOf('id="calculator"') < html.indexOf('id="audit-form"'))
+ assert.match(html,/type="checkbox"/)
+ assert.doesNotMatch(html, /type="checkbox"[^>]*checked/)
+ assert.match(html,/Send My Free Recovery Report/)
+ assert.doesNotMatch(html,/>Testimonials</)
 })
-test('calculator handles decimals, empty values, boundaries and invalid numbers',()=>{
- assert.equal(calculateEstimate({inquiries:'100',missed:'20',recovery:'25',value:'500'}),2500)
- assert.ok(Math.abs(calculateEstimate({inquiries:'10.5',missed:'20.5',recovery:'50',value:'99.5'})! - 107.086875) < 1e-9)
- for(const values of [{inquiries:'',missed:'20',recovery:'25',value:'500'},{inquiries:'1',missed:'101',recovery:'25',value:'500'},{inquiries:'-1',missed:'20',recovery:'25',value:'500'},{inquiries:'1',missed:'20',recovery:'25',value:'Infinity'}]) assert.equal(calculateEstimate(values),null)
- assert.equal(calculateEstimate({inquiries:'0',missed:'100',recovery:'100',value:'0'}),0)
-})
-test('HVAC thank-you and original audit remain distinct',()=>{
+test('thank-you offers a review and original audit remains distinct',()=>{
  const thanks=renderToStaticMarkup(<MemoryRouter><HvacThanks/></MemoryRouter>)
- assert.match(thanks,/Your HVAC Lead Flow Review Has Been Requested/)
+ assert.match(thanks,/Now That You Know What You Could Be Losing/)
+ assert.match(thanks,/Book My Free Recovery Review/)
+ assert.match(thanks,/calendly.com/)
  const original=renderToStaticMarkup(<MemoryRouter><PaidAudit/></MemoryRouter>)
  assert.match(original,/Get Your Free Website Audit/)
- assert.doesNotMatch(original,/Get Your Free HVAC Lead Flow Review/)
-})
-
-test('HVAC proof uses labeled demonstrations without unrelated portfolios or fictional reviews',()=>{
- const html=renderToStaticMarkup(<MemoryRouter><HvacLanding/></MemoryRouter>)
- for(const text of ['Build Trust','Get More Customer Inquiries','Follow Up With Customers','ILLUSTRATIVE BOOKING EXAMPLE','Built for HVAC business owners.','Personalized business review.']) assert.ok(html.includes(text),text)
- assert.doesNotMatch(html,/100\+ sample reviews|SAMPLE — DESIGN PREVIEW ONLY|Forma|Aether|Our old website didn/)
-})
-
-test('review overview follows the hero and links to the form',()=>{
- const html=renderToStaticMarkup(<MemoryRouter><HvacLanding/></MemoryRouter>)
- const overview=html.indexOf('Find Out Where You&#x27;re Losing Jobs.')
- assert.ok(overview > html.indexOf('id="audit-form"'))
- assert.ok(overview < html.indexOf('The Bills Don&#x27;t Stop'))
- for (const text of ['Google Visibility','Website Performance','Customer Follow-Up','Personalized Action Plan','30 minutes. No payment. No commitment.']) assert.ok(html.includes(text),text)
- assert.doesNotMatch(html,/>Testimonials<|Preview testimonials/i)
- assert.doesNotMatch(html.replace(/<[^>]*>/g, ' '), /\bcrew\b/i)
 })
