@@ -338,7 +338,8 @@ model AuditLead {
   submissionId String @unique
   fullName String
   email String
-  websiteUrl String
+  websiteUrl String?
+  businessName String?
   createdAt DateTime @default(now())
   landingPage String @default("/free-website-audit")
   referrer String?
@@ -355,6 +356,38 @@ model AuditLead {
   consent Boolean @default(false)
   status String @default("new")
   notification AuditNotification?
+  phone String?
+  smsConsent Boolean @default(false)
+  smsConsentAt DateTime?
+  smsConsentVersion String?
+  smsConsentSource String?
+  advertisingAngle String?
+  smsDeliveryStatus String @default("not_requested")
+  sheetsSyncStatus String @default("pending")
+  sheetsRevision Int @default(1)
+  sheetsSyncedRevision Int @default(0)
+  appointmentStatus String @default("not_booked")
+  hvacJobs HvacNotificationJob[]
+  hvacBookings HvacBooking[]
+}
+
+model HvacNotificationJob {
+  id String @id @default(cuid())
+  leadId String
+  lead AuditLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  kind String
+  status String @default("pending")
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now())
+  leaseUntil DateTime?
+  claimToken String?
+  lastErrorCode String?
+  providerMessageId String? @unique
+  providerDeliveryStatus String?
+  providerStatusUpdatedAt DateTime?
+  createdAt DateTime @default(now())
+  @@unique([leadId, kind])
+  @@index([status, nextAttemptAt])
 }
 
 
@@ -369,4 +402,41 @@ model AuditNotification {
   createdAt DateTime @default(now())
 
   @@index([sentAt, nextAttemptAt])
+}
+
+
+model HvacSmsOptOut {
+  phone String @id
+  optedOutAt DateTime @default(now())
+  source String
+  updatedAt DateTime @updatedAt
+}
+
+model HvacBooking {
+  id String @id @default(cuid())
+  leadId String
+  lead AuditLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  providerBookingId String @unique
+  previousBookingId String?
+  status String
+  appointmentAt DateTime?
+  lastEventAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([leadId, status])
+}
+
+model HvacWebhookEvent {
+  id String @id @default(cuid())
+  provider String
+  providerEventId String
+  payloadHash String
+  status String @default("received")
+  receivedAt DateTime @default(now())
+  processedAt DateTime?
+  lastErrorCode String?
+
+  @@unique([provider, providerEventId])
+  @@index([status, receivedAt])
 }

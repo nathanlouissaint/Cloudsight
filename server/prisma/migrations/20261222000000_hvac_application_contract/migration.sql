@@ -1,0 +1,2 @@
+ALTER TABLE "AuditLead" ADD COLUMN "businessName" TEXT;
+ALTER TABLE "AuditLead" ALTER COLUMN "websiteUrl" DROP NOT NULL;
