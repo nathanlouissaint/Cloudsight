@@ -1,0 +1,40 @@
+{
+  "/": {
+    "title": "B2B SaaS Website Conversion & Growth Partner | CloudSight",
+    "description": "CloudSight helps B2B SaaS teams improve messaging, landing pages, and signup experiences to turn more website visitors into demo requests and signups."
+  },
+  "/work/saas-growth-system": {
+    "title": "Forma SaaS Growth System | CloudSight",
+    "description": "Explore Forma, a self-initiated SaaS concept connecting product design, onboarding, and conversion strategy."
+  },
+  "/spend-guard": {
+    "title": "Spend Guard | CloudSight",
+    "description": "Explore CloudSight Spend Guard for AWS spending visibility, forecasts, and cost alerts.",
+    "noindex": true
+  },
+  "/free-website-audit": {
+    "title": "Free Personalized Website Audit | CloudSight",
+    "description": "Request a personalized website review and actionable recommendations from CloudSight.",
+    "noindex": true
+  },
+  "/free-website-audit/thank-you": {
+    "title": "Audit Request Received | CloudSight",
+    "description": "Your website audit request has been received.",
+    "noindex": true
+  },
+  "/privacy": {
+    "title": "Privacy | CloudSight",
+    "description": "Learn how CloudSight handles your information.",
+    "noindex": true
+  },
+  "/hvac-lead-recovery": {
+    "title": "Free HVAC Business Review | CloudSight",
+    "description": "Find opportunities to respond faster and recover more HVAC service inquiries.",
+    "noindex": true
+  },
+  "/hvac-lead-recovery/thank-you": {
+    "title": "Review Request Received | CloudSight",
+    "description": "Your business review request has been received.",
+    "noindex": true
+  }
+}

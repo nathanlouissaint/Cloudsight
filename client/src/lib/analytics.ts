@@ -1,4 +1,14 @@
 export type AnalyticsEventName =
+  | "audit_landing_view"
+  | "audit_cta_clicked"
+  | "audit_form_started"
+  | "audit_form_abandoned"
+  | "audit_form_validation_error"
+  | "audit_form_submission_failed"
+  | "audit_form_submitted"
+  | "audit_thank_you_viewed"
+  | "strategy_call_clicked"
+  | "generate_lead"
   | "landing_viewed"
   | "hero_cta_clicked"
   | "signup_started"
@@ -36,6 +46,7 @@ const consentStorageKey = "cloudsight-consent-v1";
 const consentEventName = "cloudsight:consent-changed";
 let gaLoaded = false;
 let metaLoaded = false;
+let lastMetaPage: string | undefined;
 
 declare global {
   interface Window {
@@ -79,7 +90,7 @@ function loadMetaPixel() {
   (queue as unknown as { queue: unknown[][]; loaded: boolean; version: string }).loaded = true;
   (queue as unknown as { queue: unknown[][]; loaded: boolean; version: string }).version = "2.0";
   window.fbq = queue; window._fbq = queue;
-  window.fbq("init", pixelId); window.fbq("track", "PageView");
+  window.fbq("init", pixelId); window.fbq("track", "PageView"); lastMetaPage = location.pathname;
   const script = document.createElement("script");
   script.async = true; script.src = "https://connect.facebook.net/en_US/fbevents.js";
   document.head.append(script);
@@ -122,6 +133,11 @@ export const analytics = {
     if (consent.get()?.marketing && (eventName === "website_review_cta_clicked" || eventName === "calendly_outbound_clicked")) {
       window.fbq?.("trackCustom", eventName);
     }
+  },
+  marketingPageView() {
+    if (!consent.get()?.marketing) return;
+    loadMetaPixel();
+    if (metaLoaded && lastMetaPage !== location.pathname) { window.fbq?.("track", "PageView"); lastMetaPage = location.pathname; }
   },
   identify(userId: string, properties?: AnalyticsProperties) {
     // GA4 and Meta Pixel intentionally not identified with application user data

@@ -11,7 +11,15 @@ import {
   lazy,
 } from "react";
 
+import { RouteMetadata } from "./seo/RouteMetadata";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
+
+const HvacLanding = lazy(() => import("./hvac"));
+const HvacThanks = lazy(() => import("./hvac").then(module => ({ default: module.HvacThanks })));
+const PaidAudit = lazy(() => import("./paid-audit").then(module => ({ default: module.PaidAudit })));
+const AuditThanks = lazy(() => import("./paid-audit").then(module => ({ default: module.AuditThanks })));
+const Terms = lazy(() => import("./paid-audit").then(module => ({ default: module.Terms })));
+const Privacy = lazy(() => import("./paid-audit").then(module => ({ default: module.Privacy })));
 
 // New CloudSight Growth Lab homepage
 const GrowthLabHomepage = lazy(
@@ -72,8 +80,15 @@ const ReportsPage = lazy(
 export default function App() {
   return (
     <BrowserRouter>
+      <RouteMetadata />
       <Suspense fallback={<div>Loading...</div>}>
         <Routes>
+          <Route path="/hvac-lead-recovery" element={<HvacLanding />} />
+          <Route path="/hvac-lead-recovery/thank-you" element={<HvacThanks />} />
+          <Route path="/free-website-audit" element={<PaidAudit />} />
+          <Route path="/free-website-audit/thank-you" element={<AuditThanks />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
           {/* Public Growth Lab homepage */}
           <Route
             path="/"
