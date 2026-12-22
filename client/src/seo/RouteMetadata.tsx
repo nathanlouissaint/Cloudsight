@@ -16,7 +16,19 @@ export function RouteMetadata() {
       element.content = value;
     };
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (page) {
+    const demoTitles: Record<string, string> = {
+      "/hvac-demo": "Home", "/hvac-demo/services": "Services", "/hvac-demo/services/ac-repair": "AC Repair",
+      "/hvac-demo/services/heating-repair": "Heating Repair", "/hvac-demo/services/installation": "Installation",
+      "/hvac-demo/services/maintenance": "Maintenance", "/hvac-demo/about": "About", "/hvac-demo/service-areas": "Service Areas",
+      "/hvac-demo/contact": "Contact", "/hvac-demo/request-service": "Request Service", "/hvac-demo/thank-you": "Sample Request", "/hvac-demo/dashboard": "Demo Dashboard",
+    };
+    if (path === "/hvac-demo" || path.startsWith("/hvac-demo/")) {
+      document.title = `${demoTitles[path] ?? "Demo"} | Summit Heating & Cooling Demo`;
+      setMeta("name", "description", "Explore a fictional Summit Heating & Cooling website and simulated service request experience by CloudSight.");
+      setMeta("name", "robots", "noindex, nofollow");
+      canonical?.remove();
+      for (const selector of ['meta[property^="og:"]', 'meta[name^="twitter:"]']) document.head.querySelectorAll(selector).forEach(element => element.remove());
+    } else if (page) {
       const url = origin + path;
       document.title = page.title;
       setMeta("name", "description", page.description);
