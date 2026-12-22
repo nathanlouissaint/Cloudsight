@@ -3,24 +3,16 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
-import HvacLanding, { HvacThanks, calculateEstimate } from '../src/hvac/HvacPage'
+import HvacLanding, { HvacThanks } from '../src/hvac/HvacPage'
 import { PaidAudit, validHvacPhone, hvacContactFields } from '../src/paid-audit/PaidAudit'
 
-const input = { missedCalls:'20', serviceRevenue:'500', bookingRate:'50', recoveryRate:'25' }
-test('calculator computes missed and recovered revenue for month and year',()=>{
- assert.deepEqual(calculateEstimate(input), { monthlyMissed:5000, annualMissed:60000, monthlyRecovered:1250, annualRecovered:15000 })
- assert.deepEqual(calculateEstimate({...input, missedCalls:'0'}), { monthlyMissed:0, annualMissed:0, monthlyRecovered:0, annualRecovered:0 })
- assert.equal(calculateEstimate({...input, bookingRate:'12.5', serviceRevenue:'99.5'})?.monthlyMissed, 248.75)
-})
-test('calculator rejects invalid, out of range, fractional and empty inputs',()=>{
- for(const change of [{missedCalls:''},{missedCalls:'-1'},{missedCalls:'1.5'},{missedCalls:'100001'},{serviceRevenue:'Infinity'},{bookingRate:'101'},{recoveryRate:'-1'}]) assert.equal(calculateEstimate({...input,...change}),null)
-})
-test('application offer and calculator retain required safeguards',()=>{
+test('application offer retains required safeguards',()=>{
  const html=renderToStaticMarkup(<MemoryRouter><HvacLanding/></MemoryRouter>)
- for(const text of ['Get a Free HVAC Website That','Follows Up With Your Leads Automatically.','Monthly management and automation plan required.','Monthly missed calls','Potential annual recovered revenue','Claim Your Free HVAC Website','Phone number','Reply STOP to opt out or HELP for help','ILLUSTRATIVE DEMONSTRATION']) assert.ok(html.includes(text),text)
+ for(const text of ['Get a Free HVAC Website That','Follows Up With Your Leads Automatically.','Monthly management and automation plan required.','Claim Your Free HVAC Website','Phone number','Reply STOP to opt out or HELP for help','ILLUSTRATIVE DEMONSTRATION']) assert.ok(html.includes(text),text)
  assert.match(html,/type="checkbox"/)
  assert.doesNotMatch(html,/type="checkbox"[^>]*checked/)
  assert.doesNotMatch(html,/>Testimonials</)
+ assert.doesNotMatch(html,/Missed Call Recovery Calculator|How Much Could Missed Calls Be Costing Your Business/)
  assert.match(html,/Imagine This Was Your HVAC Website/)
  assert.match(html,/Simulate Service Request/)
  assert.match(html,/No personal information is collected/)
