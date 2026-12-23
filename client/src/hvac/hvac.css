@@ -32,3 +32,116 @@
 .hvac-page .is-mobile .example-nav-links,.hvac-page .is-mobile .example-nav-button{display:none}.hvac-page .is-mobile .example-menu{display:block;margin-left:auto}.hvac-page .is-mobile .example-services-grid{grid-template-columns:1fr 1fr}.hvac-page .is-mobile .example-request{grid-template-columns:1fr}.hvac-page .is-mobile .example-hero{min-height:280px}.hvac-page .is-mobile .example-hero-copy{padding:30px 7%}.hvac-page .is-mobile .example-hero h3{font-size:32px}
 @media(max-width:800px){.hvac-page .interactive-demo-stage{padding:14px}.hvac-page .example-nav-links,.hvac-page .example-nav-button{display:none}.hvac-page .example-menu{display:block;margin-left:auto}.hvac-page .example-services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hvac-page .example-request{grid-template-columns:1fr}.hvac-page .example-hero{min-height:280px}.hvac-page .example-hero-copy{padding:35px 7%}}@media(max-width:420px){.hvac-page .interactive-demo-stage{padding:8px}.hvac-page .example-services-grid{grid-template-columns:1fr}.hvac-page .is-mobile .example-services-grid{grid-template-columns:1fr}.hvac-page .example-services,.hvac-page .example-area,.hvac-page .example-request{padding:32px 6%}.hvac-page .example-conversation{padding:16px}}
 @media(prefers-reduced-motion:reduce){.hvac-page .interactive-browser{transition:none}.hvac-page .example-message{animation:none}}
+
+
+/* HVAC interactive follow-up demonstration */
+
+.hvac-dark {
+  background: #102538;
+  color: #f5f8fc;
+}
+
+.hvac-dark .hvac-section {
+  padding-top: 80px;
+  padding-bottom: 80px;
+}
+
+.hvac-dark .hvac-split {
+  align-items: center;
+  gap: 64px;
+}
+
+.hvac-dark h2 {
+  color: #ffffff;
+  line-height: 1.12;
+}
+
+.hvac-dark p {
+  color: #d2deea;
+}
+
+.hvac-dark .hvac-demo {
+  background: #ffffff;
+  color: #14283b;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.15);
+}
+
+.hvac-dark .hvac-demo-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #52677b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 20px;
+}
+
+.hvac-dark .hvac-demo-head strong {
+  color: #b94d24;
+}
+
+.hvac-dark .hvac-demo-sequence {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100px;
+}
+
+.hvac-dark .hvac-message {
+  background: #e8f2ff;
+  color: #17324d;
+  border-radius: 10px;
+  padding: 16px 18px;
+  line-height: 1.5;
+}
+
+.hvac-dark .hvac-message small {
+  display: block;
+  color: #345b83;
+  font-weight: 700;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.hvac-dark .hvac-demo > p {
+  color: #566a7d;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 16px;
+}
+
+.hvac-dark .hvac-missed {
+  background: #f0f4f8;
+  color: #17324d;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 18px;
+}
+
+.hvac-dark .hvac-missed strong,
+.hvac-dark .hvac-missed span {
+  color: #17324d;
+}
+
+@media (max-width: 768px) {
+  .hvac-dark .hvac-section {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+
+  .hvac-dark .hvac-split {
+    gap: 32px;
+  }
+
+  .hvac-dark .hvac-demo {
+    padding: 20px;
+  }
+
+  .hvac-dark .hvac-demo-head {
+    flex-wrap: wrap;
+  }
+}
