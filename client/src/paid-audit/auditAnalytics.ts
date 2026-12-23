@@ -1,17 +1,31 @@
 import { analytics, consent, type AnalyticsEventName } from '../lib/analytics'
 
 type AuditEvent = 'audit_landing_view' | 'audit_cta_clicked' | 'audit_form_started' | 'audit_form_abandoned' | 'audit_form_validation_error' | 'audit_form_submission_failed' | 'audit_form_submitted' | 'audit_thank_you_viewed' | 'strategy_call_clicked'
-export function trackAudit(event: AuditEvent) {
+export function trackAudit(event: AuditEvent, channels: { analytics: boolean; marketing: boolean } = { analytics: true, marketing: true }) {
   const preferences = consent.get()
-  if (preferences?.analytics) {
+  if (preferences?.analytics && channels.analytics) {
     const props = { page_location: location.origin + location.pathname, page_referrer: (()=>{try{return document.referrer ? new URL(document.referrer).origin : ''}catch{return ''}})() }
     analytics.track(event as AnalyticsEventName, props)
     if (event === 'audit_form_submitted') analytics.track('generate_lead', props)
   }
-  if (preferences?.marketing) {
+  if (preferences?.marketing && channels.marketing) {
     if (event === 'audit_landing_view' || event === 'audit_thank_you_viewed') analytics.marketingPageView()
     if (event === 'audit_landing_view') window.fbq?.('track', 'ViewContent')
     if (event === 'audit_form_submitted') window.fbq?.('track', 'Lead')
+  }
+}
+export function createAuditLandingTracker() {
+  const viewed = { analytics: false, marketing: false }
+  return () => {
+    const preferences = consent.get()
+    const channels = {
+      analytics: !!preferences?.analytics && !viewed.analytics,
+      marketing: !!preferences?.marketing && !viewed.marketing
+    }
+    if (!channels.analytics && !channels.marketing) return
+    if (channels.analytics) viewed.analytics = true
+    if (channels.marketing) viewed.marketing = true
+    trackAudit('audit_landing_view', channels)
   }
 }
 const key = 'cloudsight-audit-attribution'

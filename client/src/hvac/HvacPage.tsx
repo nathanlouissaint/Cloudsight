@@ -5,36 +5,10 @@ import { ArrowRight, PhoneMissed } from 'lucide-react'
 import { AuditForm } from '../paid-audit/PaidAudit'
 import {
   captureAttribution,
+  createAuditLandingTracker,
   trackAudit
 } from '../paid-audit/auditAnalytics'
 import { consent } from '../lib/analytics'
-
-const features = [
-  [
-    'Professional HVAC Website',
-    'A mobile-friendly website designed around your services, brand, and service area.'
-  ],
-  [
-    'Lead Capture',
-    'Make it easier for potential customers to request service or contact your business.'
-  ],
-  [
-    'Automated Text Responses',
-    'Set up approved messaging workflows to respond to eligible customer inquiries.'
-  ],
-  [
-    'Missed-Call Follow-Up',
-    'Explore a missed-call text-back system that can help your team respond when you are busy.'
-  ],
-  [
-    'Service Call Booking',
-    'Connect supported scheduling tools to help customers request appointments.'
-  ],
-  [
-    'Lead Management',
-    'Organize customer inquiries and follow-up activity in one workflow.'
-  ]
-] as const
 
 const questions = [
   [
@@ -77,7 +51,7 @@ const demoSteps = [
     'My AC stopped cooling. Can someone help?'
   ],
   [
-    'Illustrative automatic response',
+    'Automatic response',
     'Thanks for reaching out! What seems to be happening with your AC?'
   ],
   [
@@ -85,7 +59,7 @@ const demoSteps = [
     'It is running, but the air is warm.'
   ],
   [
-    'Illustrative follow-up',
+    'Automatic follow-up',
     'What is your address and the best time to reach you?'
   ],
   [
@@ -124,22 +98,20 @@ function OfferDisclosure() {
 
 export default function HvacLanding() {
   const go = useNavigate()
-  const viewed = useRef(false)
+  const trackLanding = useRef(createAuditLandingTracker())
   const [demoStep, setDemoStep] = useState(0)
+  const demoSequence = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const sequence = demoSequence.current
+    if (sequence) sequence.scrollTop = sequence.scrollHeight
+  }, [demoStep])
 
   useEffect(() => {
     const capture = () => {
       captureAttribution()
 
-      const preferences = consent.get()
-
-      if (
-        !viewed.current &&
-        (preferences?.analytics || preferences?.marketing)
-      ) {
-        viewed.current = true
-        trackAudit('audit_landing_view')
-      }
+      trackLanding.current()
     }
 
     capture()
@@ -175,15 +147,12 @@ export default function HvacLanding() {
               </h1>
 
               <p>
-                Stop losing potential customers while you're
-                busy on service calls. CloudSight builds
-                professional HVAC websites designed to capture
-                inquiries, support automated follow-ups, and
-                make it easier for customers to book your
-                services.
+                Stop losing potential customers while you're out in the field working hard. We build professional HVAC websites optimized for Google Search that capture leads, follow up automatically, and make it easier for customers to book your services.
               </p>
 
-              <OfferDisclosure />
+              <div className="hvac-hero-offer">
+                <p>We'll design it for <strong>$0 upfront</strong>. If you like it and decide to move forward, we'll handle your website and automated lead follow-ups through a paid monthly plan.</p>
+              </div>
 
               <ul className="hvac-trust-row">
                 <li>Professional HVAC website</li>
@@ -213,78 +182,11 @@ export default function HvacLanding() {
           </div>
         </section>
 
-        <section className="hvac-section hvac-wrap">
-          <p className="hvac-eyebrow">
-            ILLUSTRATIVE WEBSITE DEMONSTRATION
-          </p>
-
-          <h2>
-            See What Your HVAC Website Could Look Like.
-          </h2>
-
-          <p className="hvac-intro">
-            This example shows a possible website experience.
-            It is not an existing client project or a live
-            customer website.
-          </p>
-
-          <div className="site-demo">
-            <div className="site-demo-desktop">
-              <div className="site-demo-bar">
-                ● ● ●
-                <span>YOUR HVAC WEBSITE · EXAMPLE</span>
-              </div>
-
-              <div className="site-demo-screen">
-                <small>LOCAL HEATING &amp; COOLING</small>
-                <h3>Comfort Starts at Home.</h3>
-                <p>
-                  AC repair · Heating service · Maintenance
-                </p>
-
-                <span className="site-demo-button">
-                  Request Service
-                </span>
-
-                <div className="site-demo-form">
-                  <strong>Request service</strong>
-                  <span>Name</span>
-                  <span>Phone number</span>
-                  <span>How can we help?</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="site-demo-mobile">
-              <small>MOBILE EXAMPLE</small>
-              <strong>Heating &amp; Cooling</strong>
-
-              <p>
-                AC repair
-                <br />
-                Heating service
-                <br />
-                Maintenance
-              </p>
-
-              <span className="site-demo-button">
-                Request Service
-              </span>
-
-              <div className="site-demo-text">
-                ILLUSTRATIVE TEXT
-                <br />
-                Thanks for reaching out. How can we help?
-              </div>
-            </div>
-          </div>
-        </section>
-
         <section className="hvac-dark">
           <div className="hvac-section hvac-wrap hvac-split">
             <div>
               <p className="hvac-eyebrow">
-                ILLUSTRATIVE DEMONSTRATION
+                SEE HOW IT WORKS
               </p>
 
               <h2>
@@ -293,16 +195,7 @@ export default function HvacLanding() {
               </h2>
 
               <p>
-                An approved automated follow-up system could
-                help your business respond to eligible
-                inquiries, collect customer details, and
-                organize service requests.
-              </p>
-
-              <p>
-                This is a simulation. No real text messages
-                are sent, and these integrations are not
-                operating on this page.
+                While you're out fixing AC units, your website can help respond to new inquiries, collect customer information, and keep potential service calls from slipping through the cracks.
               </p>
 
               <button
@@ -324,19 +217,19 @@ export default function HvacLanding() {
 
             <div className="hvac-demo">
               <div className="hvac-demo-head">
-                SERVICE INQUIRY
-                <strong>ILLUSTRATIVE ONLY</strong>
+                AUTOMATED FOLLOW-UP DEMO
               </div>
 
               <div
                 className="hvac-demo-sequence"
+                ref={demoSequence}
                 aria-live="polite"
               >
                 {demoSteps
                   .slice(0, demoStep + 1)
-                  .map(([label, text]) => (
+                  .map(([label, text], index) => (
                     <div
-                      className="hvac-message"
+                      className={`hvac-message ${index === 1 || index === 3 ? 'hvac-message-automatic' : 'hvac-message-customer'}`}
                       key={label}
                     >
                       <small>{label}</small>
@@ -346,8 +239,7 @@ export default function HvacLanding() {
               </div>
 
               <p>
-                Step {demoStep + 1} of {demoSteps.length}.
-                No real messages are sent.
+                Step {demoStep + 1} of {demoSteps.length}
               </p>
 
               <div className="hvac-missed">
@@ -361,43 +253,26 @@ export default function HvacLanding() {
                 </span>
               </div>
 
-              <p>
-                Illustrative example; a missed call does
-                not trigger a message on this page.
-              </p>
             </div>
           </div>
         </section>
 
-        <section className="hvac-section hvac-wrap">
-          <p className="hvac-eyebrow">
-            THE PROPOSED WEBSITE PACKAGE
-          </p>
-
-          <h2>
-            More Than a Website. A Better Way to
-            Handle Your Leads.
-          </h2>
-
-          <p>
-            The proposed website and automation package
-            is designed to help your business capture
-            inquiries and improve follow-up. Specific
-            features depend on the agreed plan, supported
-            integrations, and implementation.
-          </p>
-
-          <div className="hvac-feature-grid">
-            {features.map(([title, text]) => (
-              <article key={title}>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
-            ))}
+        <section className="hvac-section hvac-wrap hvac-seo">
+          <h2>Already Have a Website?</h2>
+          <h3>Rank Higher on Google So Customers Can Find You When They Need You.</h3>
+          <div className="hvac-intro">
+            <p>When someone's AC stops working, they're going to Google to find someone who can fix it. If your business isn't showing up, they're probably calling your competitors.</p>
+            <p>We help improve your existing website so more local customers can find you, call you, and book a service.</p>
           </div>
-
-          <Cta />
-          <OfferDisclosure />
+          <ul className="hvac-seo-benefits">
+            <li>Get found by more local customers.</li>
+            <li>Get more people calling your business.</li>
+            <li>Turn visitors into service calls.</li>
+            <li>Rely less on paid leads.</li>
+          </ul>
+          <a className="hvac-button" href="/free-website-audit" onClick={() => trackAudit('audit_cta_clicked')}>
+            See How We Can Help
+          </a>
         </section>
 
         <section className="hvac-section hvac-framework">
