@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import { RouteMetadata } from "./seo/RouteMetadata";
+import { AnalyticsPageView } from "./components/AnalyticsPageView";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 
 const HvacLanding = lazy(() => import("./hvac"));
@@ -81,6 +82,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <RouteMetadata />
+      <AnalyticsPageView />
       <Suspense fallback={<div>Loading...</div>}>
         <Routes>
           <Route path="/hvac-lead-recovery" element={<HvacLanding />} />

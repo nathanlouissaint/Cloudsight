@@ -1,3 +1,5 @@
+import { createGa4Tracker } from './ga4'
+
 export type AnalyticsEventName =
   | "audit_landing_view"
   | "audit_cta_clicked"
@@ -44,7 +46,6 @@ export type AnalyticsProperties = Record<string, AnalyticsPropertyValue>;
 export type ConsentPreferences = { analytics: boolean; marketing: boolean };
 const consentStorageKey = "cloudsight-consent-v1";
 const consentEventName = "cloudsight:consent-changed";
-let gaLoaded = false;
 let metaLoaded = false;
 let lastMetaPage: string | undefined;
 
@@ -67,19 +68,7 @@ function getPreferences(): ConsentPreferences | null {
   } catch { return null; }
 }
 
-function loadGa4() {
-  const measurementId = import.meta.env.VITE_GA4_MEASUREMENT_ID?.trim();
-  if (gaLoaded || !measurementId) return;
-  gaLoaded = true;
-  window.dataLayer = window.dataLayer ?? [];
-  window.gtag = (...args) => { window.dataLayer?.push(args); };
-  window.gtag("js", new Date());
-  window.gtag("config", measurementId, { anonymize_ip: true, send_page_view: false });
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-  document.head.append(script);
-}
+const ga4 = createGa4Tracker(() => import.meta.env?.VITE_GA4_MEASUREMENT_ID ?? '', () => !!consent.get()?.analytics);
 
 function loadMetaPixel() {
   const pixelId = import.meta.env.VITE_META_PIXEL_ID?.trim();
@@ -97,17 +86,9 @@ function loadMetaPixel() {
 }
 
 function applyConsent(preferences: ConsentPreferences) {
-  if (preferences.analytics) loadGa4();
+  ga4.applyConsent(preferences.analytics);
   if (preferences.marketing) { loadMetaPixel(); if (metaLoaded) window.fbq?.("consent", "grant"); }
   if (!preferences.marketing && metaLoaded) window.fbq?.("consent", "revoke");
-}
-
-function safeProperties(properties?: AnalyticsProperties) {
-  return Object.fromEntries(Object.entries(properties ?? {}).filter(([key, value]) => {
-    const sensitiveKey = /(^|_)(email|name|phone|address|user_?id|token|password|secret)(_|$)/i.test(key);
-    const looksLikePersonalValue = typeof value === "string" && (value.includes("@") || value.length > 200);
-    return !sensitiveKey && !looksLikePersonalValue;
-  }));
 }
 
 export const consent = {
@@ -128,12 +109,13 @@ export const analytics = {
   init() { const preferences = consent.get(); if (preferences) applyConsent(preferences); },
   track(eventName: AnalyticsEventName, properties?: AnalyticsProperties) {
     if (!consent.get()?.analytics) return;
-    loadGa4();
-    window.gtag?.("event", eventName, { environment: import.meta.env.PROD ? "production" : "development", ...safeProperties(properties) });
+    void properties; // Never pass arbitrary application data to GA4.
+    ga4.track(eventName, import.meta.env?.PROD ? "production" : "development");
     if (consent.get()?.marketing && (eventName === "website_review_cta_clicked" || eventName === "calendly_outbound_clicked")) {
       window.fbq?.("trackCustom", eventName);
     }
   },
+  pageView(pathname: string) { ga4.pageView(pathname); },
   marketingPageView() {
     if (!consent.get()?.marketing) return;
     loadMetaPixel();
