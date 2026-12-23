@@ -1,4 +1,5 @@
 import { createGa4Tracker } from './ga4'
+import { createMetaPixelTracker } from './metaPixel'
 
 export type AnalyticsEventName =
   | "audit_landing_view"
@@ -46,8 +47,6 @@ export type AnalyticsProperties = Record<string, AnalyticsPropertyValue>;
 export type ConsentPreferences = { analytics: boolean; marketing: boolean };
 const consentStorageKey = "cloudsight-consent-v1";
 const consentEventName = "cloudsight:consent-changed";
-let metaLoaded = false;
-let lastMetaPage: string | undefined;
 
 declare global {
   interface Window {
@@ -69,26 +68,11 @@ function getPreferences(): ConsentPreferences | null {
 }
 
 const ga4 = createGa4Tracker(() => import.meta.env?.VITE_GA4_MEASUREMENT_ID ?? '', () => !!consent.get()?.analytics);
-
-function loadMetaPixel() {
-  const pixelId = import.meta.env.VITE_META_PIXEL_ID?.trim();
-  if (metaLoaded || !pixelId) return;
-  metaLoaded = true;
-  const queue = (...args: unknown[]) => { (queue as unknown as { queue: unknown[][] }).queue.push(args); };
-  (queue as unknown as { queue: unknown[][]; loaded: boolean; version: string }).queue = [];
-  (queue as unknown as { queue: unknown[][]; loaded: boolean; version: string }).loaded = true;
-  (queue as unknown as { queue: unknown[][]; loaded: boolean; version: string }).version = "2.0";
-  window.fbq = queue; window._fbq = queue;
-  window.fbq("init", pixelId); window.fbq("track", "PageView"); lastMetaPage = location.pathname;
-  const script = document.createElement("script");
-  script.async = true; script.src = "https://connect.facebook.net/en_US/fbevents.js";
-  document.head.append(script);
-}
+const metaPixel = createMetaPixelTracker(() => import.meta.env?.VITE_META_PIXEL_ID ?? '', () => !!consent.get()?.marketing);
 
 function applyConsent(preferences: ConsentPreferences) {
   ga4.applyConsent(preferences.analytics);
-  if (preferences.marketing) { loadMetaPixel(); if (metaLoaded) window.fbq?.("consent", "grant"); }
-  if (!preferences.marketing && metaLoaded) window.fbq?.("consent", "revoke");
+  metaPixel.applyConsent(preferences.marketing);
 }
 
 export const consent = {
@@ -116,11 +100,7 @@ export const analytics = {
     }
   },
   pageView(pathname: string) { ga4.pageView(pathname); },
-  marketingPageView() {
-    if (!consent.get()?.marketing) return;
-    loadMetaPixel();
-    if (metaLoaded && lastMetaPage !== location.pathname) { window.fbq?.("track", "PageView"); lastMetaPage = location.pathname; }
-  },
+  marketingPageView(pathname = location.pathname) { metaPixel.pageView(pathname); },
   identify(userId: string, properties?: AnalyticsProperties) {
     // GA4 and Meta Pixel intentionally not identified with application user data
     void userId; void properties;
