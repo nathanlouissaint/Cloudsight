@@ -157,5 +157,6 @@
 .hvac-page .hvac-dark .hvac-message-automatic small{color:#fff}
 .hvac-page .hvac-dark .hvac-demo > p{color:#40566a}
 @media(max-width:800px){.hvac-page .hvac-dark .hvac-section{padding-top:48px;padding-bottom:48px}.hvac-page .hvac-dark .hvac-demo-sequence{height:300px}}
+.hvac-page .pa-thanks > p.hvac-eyebrow{color:#85380f}.hvac-page .pa-thanks > p:not(.hvac-eyebrow){color:#243e52}
 
 .hvac-page .hvac-hero-offer{max-width:620px;color:#102437}.hvac-page .hvac-hero-offer p{font-size:16px;line-height:1.45;margin:0 0 8px}.hvac-page .hvac-hero-offer p+ p{font-size:14px;margin-bottom:0}
