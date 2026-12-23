@@ -72,6 +72,18 @@ function requireCorsOrigin(
   }
 }
 
+function requireRedisUrl(value: string | undefined, errors: string[]) {
+  const configuredValue = requireValue("REDIS_URL", value, errors);
+  if (!configuredValue) return;
+  try {
+    if (!["redis:", "rediss:"].includes(new URL(configuredValue).protocol)) {
+      errors.push("REDIS_URL must use the redis: or rediss: protocol.");
+    }
+  } catch {
+    errors.push("REDIS_URL must be a valid URL.");
+  }
+}
+
 /**
  * Production configuration is intentionally validated before the server
  * accepts traffic. Development retains its existing local defaults.
@@ -98,12 +110,7 @@ export function validateEnvironment() {
     errors,
   );
 
-  requireUrl(
-    "REDIS_URL",
-    process.env.REDIS_URL,
-    "redis:",
-    errors,
-  );
+  requireRedisUrl(process.env.REDIS_URL, errors);
 
   const jwtSecret = requireValue(
     "JWT_SECRET",
