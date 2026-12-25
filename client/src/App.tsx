@@ -87,6 +87,8 @@ export default function App() {
         <Routes>
           <Route path="/hvac-lead-recovery" element={<HvacLanding />} />
           <Route path="/hvac-lead-recovery/thank-you" element={<HvacThanks />} />
+          <Route path="/austin-hvac-lead-recovery" element={<HvacLanding austin />} />
+          <Route path="/austin-hvac-lead-recovery/thank-you" element={<HvacThanks austin />} />
           <Route path="/free-website-audit" element={<PaidAudit />} />
           <Route path="/free-website-audit/thank-you" element={<AuditThanks />} />
           <Route path="/privacy" element={<Privacy />} />

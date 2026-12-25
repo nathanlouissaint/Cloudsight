@@ -160,3 +160,12 @@
 .hvac-page .pa-thanks > p.hvac-eyebrow{color:#85380f}.hvac-page .pa-thanks > p:not(.hvac-eyebrow){color:#243e52}
 
 .hvac-page .hvac-hero-offer{max-width:620px;color:#102437}.hvac-page .hvac-hero-offer p{font-size:16px;line-height:1.45;margin:0 0 8px}.hvac-page .hvac-hero-offer p+ p{font-size:14px;margin-bottom:0}
+
+.hvac-page .austin-search-card{margin:0;min-width:0;background:#fff;border:1px solid #dce5ef;border-radius:12px;padding:16px;box-shadow:0 20px 55px rgba(0,0,0,.15);color:#14283b}
+.hvac-page .austin-search-bar{padding:12px 15px;border:1px solid #d6e0e8;border-radius:8px;font-size:15px;font-weight:600;box-shadow:0 2px 8px #10243710}
+.hvac-page .austin-search-bar span{color:#1d56a6;font-size:22px;margin-right:8px;line-height:1}
+.hvac-page .austin-map{display:block;width:100%;height:auto;margin:14px 0;border-radius:8px}
+.hvac-page .austin-search-result{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #dce5ef;border-radius:8px;color:#17324d;font-size:15px}
+.hvac-page .austin-search-result span{color:#d16a23}
+.hvac-page .austin-search-card figcaption{color:#40566a;font-size:12px;line-height:1.4;margin-top:12px}
+@media(max-width:420px){.hvac-page .austin-search-card{padding:12px}.hvac-page .austin-search-result{font-size:14px}}

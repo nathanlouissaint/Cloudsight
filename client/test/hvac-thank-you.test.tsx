@@ -17,3 +17,20 @@ test('HVAC confirmation links to the requested consultation and uses application
   assert.match(pages['/hvac-lead-recovery'].title, /Website Application/)
   assert.match(pages['/hvac-lead-recovery/thank-you'].title, /Application Received/)
 })
+
+test('Austin confirmation and fallback use their own messaging and return route', () => {
+  const confirmed = renderToStaticMarkup(
+    <MemoryRouter initialEntries={[{ pathname: '/austin-hvac-lead-recovery/thank-you', state: { hvacSubmitted: true } }]}>
+      <HvacThanks austin />
+    </MemoryRouter>
+  )
+  assert.match(confirmed, /Your Austin HVAC Business Review Request Has Been Received/)
+  assert.match(confirmed, /calendly\.com/)
+  const fallback = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/austin-hvac-lead-recovery/thank-you']}>
+      <HvacThanks austin />
+    </MemoryRouter>
+  )
+  assert.match(fallback, /href="\/austin-hvac-lead-recovery#audit-form"/)
+  assert.match(pages['/austin-hvac-lead-recovery'].title, /Austin HVAC Business Review/)
+})

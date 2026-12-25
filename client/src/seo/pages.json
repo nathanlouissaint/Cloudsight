@@ -36,5 +36,15 @@
     "title": "HVAC Website Application Received | CloudSight",
     "description": "Your HVAC website application has been received.",
     "noindex": true
+  },
+  "/austin-hvac-lead-recovery": {
+    "title": "Austin HVAC Business Review | CloudSight",
+    "description": "Get a free business review for your Greater Austin HVAC business and explore ways to turn inquiries into booked service calls.",
+    "noindex": true
+  },
+  "/austin-hvac-lead-recovery/thank-you": {
+    "title": "Austin HVAC Business Review Request Received | CloudSight",
+    "description": "Your Austin HVAC Business Review request has been received.",
+    "noindex": true
   }
 }

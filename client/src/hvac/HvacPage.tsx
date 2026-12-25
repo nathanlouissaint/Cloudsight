@@ -69,9 +69,11 @@ const demoSteps = [
 ] as const
 
 function Cta({
-  className = 'hvac-button'
+  className = 'hvac-button',
+  austin = false
 }: {
   className?: string
+  austin?: boolean
 }) {
   return (
     <a
@@ -79,7 +81,7 @@ function Cta({
       href="#audit-form"
       onClick={() => trackAudit('audit_cta_clicked')}
     >
-      Claim My Free HVAC Website
+      {austin ? 'Get Your Free Business Review' : 'Claim My Free HVAC Website'}
       <ArrowRight size={18} />
     </a>
   )
@@ -96,7 +98,7 @@ function OfferDisclosure() {
   )
 }
 
-export default function HvacLanding() {
+export default function HvacLanding({ austin = false }: { austin?: boolean }) {
   const go = useNavigate()
   const trackLanding = useRef(createAuditLandingTracker())
   const [demoStep, setDemoStep] = useState(0)
@@ -129,7 +131,7 @@ export default function HvacLanding() {
             height="36"
           />
         </a>
-        <Cta className="hvac-header-link" />
+        <Cta className="hvac-header-link" austin={austin} />
       </header>
 
       <main>
@@ -137,17 +139,17 @@ export default function HvacLanding() {
           <div className="hvac-wrap hvac-hero-grid">
             <div className="hvac-hero-copy">
               <p className="hvac-eyebrow">
-                EXCLUSIVELY FOR HVAC BUSINESS OWNERS
+                {austin ? 'FOR AUSTIN RESIDENTIAL HVAC CONTRACTORS' : 'EXCLUSIVELY FOR HVAC BUSINESS OWNERS'}
               </p>
 
               <h1>
-                We Help HVAC Owners Book More Service Calls
+                {austin ? "Book More Service Calls Without Chasing Leads All Day." : <>We Help HVAC Owners Book More Service Calls
                 With a Website That{' '}
-                <em>Follows Up Automatically.</em>
+                <em>Follows Up Automatically.</em></>}
               </h1>
 
               <p>
-                Stop losing potential customers while you're out in the field working hard. We build professional HVAC websites optimized for Google Search that capture leads, follow up automatically, and make it easier for customers to book your services.
+                {austin ? <>Get a <strong>free website</strong> built to help you rank higher on Google in the Austin area, attract more local customers, and automatically follow up with leads while you're out on the job.</> : "Stop losing potential customers while you're out in the field working hard. We build professional HVAC websites optimized for Google Search that capture leads, follow up automatically, and make it easier for customers to book your services."}
               </p>
 
               <div className="hvac-hero-offer">
@@ -176,12 +178,45 @@ export default function HvacLanding() {
               <AuditForm
                 go={go}
                 campaign="hvac"
-                websiteApplication
+                websiteApplication={!austin}
+                austin={austin}
+                description={austin ? "Tell us a little about your HVAC business. We'll look at how customers in the Austin area find you on Google, how they reach you, and what could be stopping them from booking a service call." : undefined}
+                hvacThankYouPath={austin ? '/austin-hvac-lead-recovery/thank-you' : undefined}
               />
             </div>
           </div>
         </section>
 
+        {austin ? (
+          <section className="hvac-dark">
+            <div className="hvac-section hvac-wrap hvac-split">
+              <div>
+                <p className="hvac-eyebrow">GET FOUND FIRST IN AUSTIN</p>
+                <h2>Become the First HVAC Business Customers Find on Google.</h2>
+                <p>When someone in Austin searches for AC repair, you want your business to show up first. We'll design your website for free and optimize it to help you climb Google's rankings, reach more local customers, and book more service calls.</p>
+                <Cta austin />
+              </div>
+              <figure className="austin-search-card">
+                <div className="austin-search-bar"><span aria-hidden="true">⌕</span> AC repair near me</div>
+                <svg className="austin-map" viewBox="0 0 520 340" role="img" aria-label="Illustrative map of Greater Austin showing Austin, Round Rock, Cedar Park, Georgetown, Pflugerville, and Leander">
+                  <rect width="520" height="340" fill="#e7eee7" />
+                  <path d="M0 260 C85 250 95 188 156 210 S254 282 322 243 S440 200 520 220" fill="none" stroke="#a9cfd8" strokeWidth="15" />
+                  <path d="M-20 94 L540 154 M-20 170 L530 255 M54 0 L156 340 M169 -10 L257 350 M299 -10 L372 350 M416 -10 L474 350 M-10 290 L530 68" fill="none" stroke="#fff" strokeWidth="8" />
+                  <path d="M270 -10 C278 65 301 151 316 350" fill="none" stroke="#e4b77d" strokeWidth="6" />
+                  <path d="M90 15 L220 350" fill="none" stroke="#f4cf99" strokeWidth="5" />
+                  <g fill="#314b5b" fontSize="14" fontWeight="700" fontFamily="system-ui, sans-serif">
+                    <text x="46" y="62">Leander</text><text x="65" y="134">Cedar Park</text>
+                    <text x="282" y="38">Georgetown</text><text x="283" y="105">Round Rock</text>
+                    <text x="360" y="158">Pflugerville</text><text x="227" y="273">Austin</text>
+                  </g>
+                  <g transform="translate(300 204)"><path d="M0 26 C-5 18 -17 7 -17 -3 A17 17 0 1 1 17 -3 C17 7 5 18 0 26Z" fill="#dc692e" stroke="white" strokeWidth="3"/><circle cy="-3" r="5" fill="white"/></g>
+                </svg>
+                <div className="austin-search-result"><span aria-hidden="true">●</span><strong>#1 — Your HVAC Business</strong></div>
+                <figcaption>Illustrative example of our local search goal. Rankings are not guaranteed.</figcaption>
+              </figure>
+            </div>
+          </section>
+        ) : (
         <section className="hvac-dark">
           <div className="hvac-section hvac-wrap hvac-split">
             <div>
@@ -257,12 +292,14 @@ export default function HvacLanding() {
           </div>
         </section>
 
+        )}
+
         <section className="hvac-section hvac-wrap hvac-seo">
           <h2>Already Have a Website?</h2>
           <h3>Rank Higher on Google So Customers Can Find You When They Need You.</h3>
           <div className="hvac-intro">
             <p>When someone's AC stops working, they're going to Google to find someone who can fix it. If your business isn't showing up, they're probably calling your competitors.</p>
-            <p>We help improve your existing website so more local customers can find you, call you, and book a service.</p>
+            <p>{austin ? 'We help residential HVAC businesses across Austin, Round Rock, Cedar Park, Georgetown, Pflugerville, Leander, and surrounding communities make it easier for local customers to find them and book service.' : 'We help improve your existing website so more local customers can find you, call you, and book a service.'}</p>
           </div>
           <ul className="hvac-seo-benefits">
             <li>Get found by more local customers.</li>
@@ -287,7 +324,7 @@ export default function HvacLanding() {
               {[
                 [
                   'Tell Us About Your Business',
-                  'Complete the short application to tell us about your HVAC business.'
+                  austin ? 'Request your free review and tell us about your HVAC business.' : 'Complete the short application to tell us about your HVAC business.'
                 ],
                 [
                   'Book Your Consultation',
@@ -337,7 +374,7 @@ export default function HvacLanding() {
               how your business operates.
             </p>
 
-            <Cta />
+            <Cta austin={austin} />
           </div>
         </section>
 
@@ -375,12 +412,12 @@ export default function HvacLanding() {
             </h2>
 
             <p>
-              Apply for a professional HVAC website
+              {austin ? 'Request a free Business Review to explore how your business can capture inquiries and follow up with potential customers.' : <>Apply for a professional HVAC website
               designed to capture inquiries and support
-              automated follow-up workflows.
+              automated follow-up workflows.</>}
             </p>
 
-            <Cta />
+            <Cta austin={austin} />
             <OfferDisclosure />
           </div>
         </section>
@@ -405,7 +442,7 @@ export default function HvacLanding() {
   )
 }
 
-export function HvacThanks() {
+export function HvacThanks({ austin = false }: { austin?: boolean }) {
   const location = useLocation()
   const confirmed =
     location.state?.hvacSubmitted === true
@@ -435,19 +472,19 @@ export function HvacThanks() {
         {confirmed ? (
           <>
             <p className="hvac-eyebrow">
-              APPLICATION RECEIVED
+              {austin ? 'REVIEW REQUEST RECEIVED' : 'APPLICATION RECEIVED'}
             </p>
 
             <h1>
-              Your HVAC Website Application
-              Has Been Received.
+              {austin ? 'Your Austin HVAC Business Review Request Has Been Received.' : <>Your HVAC Website Application
+              Has Been Received.</>}
             </h1>
 
             <p>
-              Book a free 30-minute consultation to
+              {austin ? 'Book a free 30-minute consultation to discuss your Austin-area HVAC business, lead follow-up, and website needs.' : <>Book a free 30-minute consultation to
               discuss your business, website needs,
               automation options, and the required
-              monthly management plan.
+              monthly management plan.</>}
             </p>
 
             <a
@@ -459,24 +496,24 @@ export function HvacThanks() {
                 trackAudit('strategy_call_clicked')
               }
             >
-              Schedule My Free Website Consultation
+              {austin ? 'Schedule My Free Consultation' : 'Schedule My Free Website Consultation'}
               <ArrowRight size={18} />
             </a>
           </>
         ) : (
           <>
-            <h1>Apply for Your HVAC Website.</h1>
+            <h1>{austin ? 'Get Your Free Business Review' : 'Apply for Your HVAC Website.'}</h1>
 
             <p>
-              Complete the application to request
-              your free consultation.
+              {austin ? 'Tell us about your Austin-area HVAC business to request your review.' : <>Complete the application to request
+              your free consultation.</>}
             </p>
 
             <a
               className="hvac-button"
-              href="/hvac-lead-recovery#audit-form"
+              href={austin ? '/austin-hvac-lead-recovery#audit-form' : '/hvac-lead-recovery#audit-form'}
             >
-              Go to Application
+              {austin ? 'Go to Review Request' : 'Go to Application'}
             </a>
           </>
         )}
