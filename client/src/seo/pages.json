@@ -46,5 +46,10 @@
     "title": "Austin HVAC Business Review Request Received | CloudSight",
     "description": "Your Austin HVAC Business Review request has been received.",
     "noindex": true
+  },
+  "/terms": {
+    "title": "Terms of Service | CloudSight",
+    "description": "Read CloudSight’s terms of service and SMS terms.",
+    "noindex": true
   }
 }
