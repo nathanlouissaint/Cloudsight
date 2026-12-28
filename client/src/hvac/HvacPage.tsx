@@ -45,6 +45,14 @@ const questions = [
   ]
 ] as const
 
+const austinQuestions = [
+  ['What is included in the free Business Review?', 'We look at how your HVAC business appears on Google, how customers can contact you, and opportunities to improve lead follow-up.'],
+  ['Do I need an existing website?', 'No. We can review how customers find and contact your business, even if you do not have a website yet.'],
+  ['Do I need to purchase anything?', 'No. The Business Review is free and has no purchase obligation. We can discuss optional website and follow-up solutions separately.'],
+  ['Do I have to agree to receive SMS messages?', 'No. SMS consent is optional and is not required to request the review.'],
+  ['What happens after I request my review?', 'You can book a free 30-minute consultation to discuss your business and the opportunities identified in the review.']
+] as const
+
 const demoSteps = [
   [
     'Customer inquiry',
@@ -149,19 +157,26 @@ export default function HvacLanding({ austin = false }: { austin?: boolean }) {
               </h1>
 
               <p>
-                {austin ? <>Get a <strong>free website</strong> built to help you rank higher on Google in the Austin area, attract more local customers, and automatically follow up with leads while you're out on the job.</> : "Stop losing potential customers while you're out in the field working hard. We build professional HVAC websites optimized for Google Search that capture leads, follow up automatically, and make it easier for customers to book your services."}
+                {austin ? "Get a free business review to see how your HVAC business shows up on Google, why local customers might be calling your competitors instead, and where you could be missing out on service calls in the Austin area." : "Stop losing potential customers while you're out in the field working hard. We build professional HVAC websites optimized for Google Search that capture leads, follow up automatically, and make it easier for customers to book your services."}
               </p>
 
-              <div className="hvac-hero-offer">
+              {!austin && <div className="hvac-hero-offer">
                 <p>We'll design it for <strong>$0 upfront</strong>. If you like it and decide to move forward, we'll handle your website and automated lead follow-ups through a paid monthly plan.</p>
-              </div>
+              </div>}
 
               <ul className="hvac-trust-row">
-                <li>Professional HVAC website</li>
-                <li>Lead capture forms</li>
-                <li>Automated follow-up options</li>
-                <li>Missed-call text-back capability</li>
-                <li>Service call booking integration</li>
+                {austin ? <>
+                  <li>See how you compare to local HVAC competitors.</li>
+                  <li>Find gaps in your Google visibility.</li>
+                  <li>Identify where potential service calls are slipping through the cracks.</li>
+                  <li>Discover opportunities to improve lead follow-up.</li>
+                </> : <>
+                  <li>Professional HVAC website</li>
+                  <li>Lead capture forms</li>
+                  <li>Automated follow-up options</li>
+                  <li>Missed-call text-back capability</li>
+                  <li>Service call booking integration</li>
+                </>}
               </ul>
             </div>
 
@@ -191,9 +206,10 @@ export default function HvacLanding({ austin = false }: { austin?: boolean }) {
           <section className="hvac-dark">
             <div className="hvac-section hvac-wrap hvac-split">
               <div>
-                <p className="hvac-eyebrow">GET FOUND FIRST IN AUSTIN</p>
-                <h2>Become the First HVAC Business Customers Find on Google.</h2>
-                <p>When someone in Austin searches for AC repair, you want your business to show up first. We'll design your website for free and optimize it to help you climb Google's rankings, reach more local customers, and book more service calls.</p>
+                <p className="hvac-eyebrow">GET FOUND IN GREATER AUSTIN</p>
+                <h2>See How Local Customers Find Your HVAC Business.</h2>
+                <p>Your free Business Review looks at your visibility on Google and opportunities to help more local customers reach you. If you decide to move forward, we'll design your website for $0 upfront and provide website management and automated lead follow-up through a paid monthly plan.</p>
+                <OfferDisclosure />
                 <Cta austin />
               </div>
               <figure className="austin-search-card">
@@ -211,8 +227,8 @@ export default function HvacLanding({ austin = false }: { austin?: boolean }) {
                   </g>
                   <g transform="translate(300 204)"><path d="M0 26 C-5 18 -17 7 -17 -3 A17 17 0 1 1 17 -3 C17 7 5 18 0 26Z" fill="#dc692e" stroke="white" strokeWidth="3"/><circle cy="-3" r="5" fill="white"/></g>
                 </svg>
-                <div className="austin-search-result"><span aria-hidden="true">●</span><strong>#1 — Your HVAC Business</strong></div>
-                <figcaption>Illustrative example of our local search goal. Rankings are not guaranteed.</figcaption>
+                <div className="austin-search-result"><span aria-hidden="true">●</span><strong>Your HVAC Business</strong></div>
+                <figcaption>Illustrative local search example. Rankings are not guaranteed.</figcaption>
               </figure>
             </div>
           </section>
@@ -296,7 +312,7 @@ export default function HvacLanding({ austin = false }: { austin?: boolean }) {
 
         <section className="hvac-section hvac-wrap hvac-seo">
           <h2>Already Have a Website?</h2>
-          <h3>Rank Higher on Google So Customers Can Find You When They Need You.</h3>
+          <h3>{austin ? 'Understand How Local Customers Find You on Google.' : 'Rank Higher on Google So Customers Can Find You When They Need You.'}</h3>
           <div className="hvac-intro">
             <p>When someone's AC stops working, they're going to Google to find someone who can fix it. If your business isn't showing up, they're probably calling your competitors.</p>
             <p>{austin ? 'We help residential HVAC businesses across Austin, Round Rock, Cedar Park, Georgetown, Pflugerville, Leander, and surrounding communities make it easier for local customers to find them and book service.' : 'We help improve your existing website so more local customers can find you, call you, and book a service.'}</p>
@@ -307,9 +323,9 @@ export default function HvacLanding({ austin = false }: { austin?: boolean }) {
             <li>Turn visitors into service calls.</li>
             <li>Rely less on paid leads.</li>
           </ul>
-          <a className="hvac-button" href="/free-website-audit" onClick={() => trackAudit('audit_cta_clicked')}>
+          {austin ? <Cta austin /> : <a className="hvac-button" href="/free-website-audit" onClick={() => trackAudit('audit_cta_clicked')}>
             See How We Can Help
-          </a>
+          </a>}
         </section>
 
         <section className="hvac-section hvac-framework">
@@ -328,15 +344,15 @@ export default function HvacLanding({ austin = false }: { austin?: boolean }) {
                 ],
                 [
                   'Book Your Consultation',
-                  'Schedule a free 30-minute call to discuss your goals and the proposed monthly plan.'
+                  austin ? 'Schedule a free 30-minute call to discuss your business and review.' : 'Schedule a free 30-minute call to discuss your goals and the proposed monthly plan.'
                 ],
                 [
-                  'Build and Configure',
-                  'After an agreement, we design your website and configure the approved integrations.'
+                  austin ? 'Review Your Opportunities' : 'Build and Configure',
+                  austin ? 'Explore where your business could improve visibility and lead follow-up.' : 'After an agreement, we design your website and configure the approved integrations.'
                 ],
                 [
-                  'Launch Your Website',
-                  'Once approved and tested, your website can begin accepting customer inquiries.'
+                  austin ? 'Choose Your Next Step' : 'Launch Your Website',
+                  austin ? 'Decide whether you want to discuss optional website and follow-up solutions.' : 'Once approved and tested, your website can begin accepting customer inquiries.'
                 ]
               ].map(([title, text]) => (
                 <li key={title}>
@@ -388,7 +404,7 @@ export default function HvacLanding({ austin = false }: { austin?: boolean }) {
           </div>
 
           <div>
-            {questions.map(([question, answer]) => (
+            {(austin ? austinQuestions : questions).map(([question, answer]) => (
               <details key={question}>
                 <summary>
                   {question}
@@ -407,8 +423,8 @@ export default function HvacLanding({ austin = false }: { austin?: boolean }) {
             </p>
 
             <h2>
-              Your Next Service Call Could Start
-              With a Better Website.
+              {austin ? 'Find Opportunities to Book More Service Calls.' : <>Your Next Service Call Could Start
+              With a Better Website.</>}
             </h2>
 
             <p>
@@ -418,7 +434,7 @@ export default function HvacLanding({ austin = false }: { austin?: boolean }) {
             </p>
 
             <Cta austin={austin} />
-            <OfferDisclosure />
+            {!austin && <OfferDisclosure />}
           </div>
         </section>
       </main>
