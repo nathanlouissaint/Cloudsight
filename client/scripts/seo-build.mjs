@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -20,6 +20,18 @@ for (const [path, page] of Object.entries(pages)) {
   const folder = resolve(dist, `.${path}`);
   await mkdir(folder, { recursive: true });
   await writeFile(resolve(folder, 'index.html'), html);
+}
+// Dedicated, script-free policy documents for external compliance reviewers.
+const assets = await readdir(resolve(dist, 'assets'));
+const cssFiles = assets.filter(name => /^(?:index|PaidAudit)-.*\.css$/.test(name));
+const cssLinks = cssFiles.map(name => `<link rel="stylesheet" href="/assets/${name}" />`).join('\n    ');
+for (const [filename, title, component] of [
+  ['privacy-policy.html', 'Privacy Policy | CloudSight', Privacy],
+  ['terms-of-service.html', 'Terms of Service | CloudSight', Terms]
+]) {
+  const content = renderToStaticMarkup(React.createElement(component));
+  const html = `<!doctype html>\n<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>${title}</title>\n    ${cssLinks}</head><body>${content}</body></html>\n`;
+  await writeFile(resolve(dist, filename), html);
 }
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.entries(pages).filter(([, page]) => !page.noindex).map(([path]) => `  <url><loc>${origin}${path}</loc></url>`).join('\n')}\n</urlset>\n`;
 await writeFile(resolve(dist, 'sitemap.xml'), sitemap);
