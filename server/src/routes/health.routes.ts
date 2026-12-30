@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
 import { prisma } from "../config/prisma";
 import { isRedisHealthy } from "../config/redis";
 import { logger } from "../config/logger";
@@ -13,7 +13,7 @@ router.get("/live", (_req, res) => {
   });
 });
 
-router.get("/ready", async (_req, res) => {
+export const readinessHandler: RequestHandler = async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
     const redisHealthy = await isRedisHealthy();
@@ -43,7 +43,9 @@ router.get("/ready", async (_req, res) => {
       timestamp: new Date().toISOString(),
     });
   }
-});
+};
+
+router.get("/ready", readinessHandler);
 
 router.get("/", async (_req, res) => {
   try {

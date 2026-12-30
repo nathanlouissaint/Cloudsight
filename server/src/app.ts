@@ -16,7 +16,7 @@ import awsRoutes from "./routes/aws.routes";
 import analyticsRoutes from "./routes/analytics.routes";
 import accountRoutes from "./routes/account.routes";
 import serviceAnalyticsRoutes from "./routes/service-analytics.routes";
-import healthRoutes from "./routes/health.routes";
+import healthRoutes, { readinessHandler } from "./routes/health.routes";
 import spendGuardAnalysisRoutes from "./routes/spend-guard-analysis.routes";
 import websiteAuditLeadRoutes from "./routes/website-audit-lead.routes";
 import paidAuditRoutes from "./routes/paid-audit.routes";
@@ -71,6 +71,7 @@ app.use(
   })
 );
 
+app.get("/healthz", readinessHandler);
 app.use("/health", healthRoutes);
 
 app.use("/auth", authRoutes);
