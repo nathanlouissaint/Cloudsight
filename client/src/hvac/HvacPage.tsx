@@ -496,25 +496,7 @@ export function HvacThanks({ austin = false }: { austin?: boolean }) {
               Has Been Received.</>}
             </h1>
 
-            <p>
-              {austin ? 'Book a free 30-minute consultation to discuss your Austin-area HVAC business, lead follow-up, and website needs.' : <>Book a free 30-minute consultation to
-              discuss your business, website needs,
-              automation options, and the required
-              monthly management plan.</>}
-            </p>
-
-            <a
-              className="hvac-button"
-              href="https://calendly.com/nathanlouissaint-cloudsightmail/30min"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() =>
-                trackAudit('strategy_call_clicked')
-              }
-            >
-              {austin ? 'Schedule My Free Consultation' : 'Schedule My Free Website Consultation'}
-              <ArrowRight size={18} />
-            </a>
+            <p>We'll contact you about your review.</p>
           </>
         ) : (
           <>
